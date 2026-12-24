@@ -1,5 +1,9 @@
 # OASIP: OSINT and Attack Surface Intelligence Platform
 
+[![Tests](https://github.com/achryrn/oasip/actions/workflows/tests.yml/badge.svg)](https://github.com/achryrn/oasip/actions/workflows/tests.yml)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 I built OASIP as a fully automated, passive and semi-passive tool for mapping
 the external attack surface of a domain or organization. Point it at a target
 and it discovers subdomains, IPs, ASNs, certificates, exposed services,
@@ -13,18 +17,28 @@ target has already exposed publicly.
 > **Authorized use only.** Scan only targets you own or have explicit written
 > permission to test. OASIP refuses to run without an authorization flag.
 
+## At a glance
+
+- Eight collection modules feed one correlation graph and a 0 to 100 risk
+  score.
+- The default run uses SQLite and needs no API keys. DNS and certificate
+  transparency work out of the box; optional keys unlock more sources.
+- Output is an HTML report, Markdown, or STIX 2.1 JSON.
+- The FastAPI dashboard runs locally at `http://127.0.0.1:8123`.
+- The pytest suite has 37 tests and runs without network access.
+
 ## Quick start
 
 ```bash
 python -m venv .venv
 .venv/Scripts/activate            # Windows    (source .venv/bin/activate on macOS/Linux)
-pip install -r requirements.txt
+pip install -e . -r requirements.txt
 
 cp .env.example .env              # optional: add API keys you hold
-oasip init-db
-oasip scan example.com --org "Example Corp" --authorized --modules dns,ct,fingerprint
-oasip dashboard                   # opens http://127.0.0.1:8123
-oasip report --latest             # html + md + stix2 exports in reports/
+python -m oasip init-db
+python -m oasip scan example.com --org "Example Corp" --authorized --modules dns,ct,fingerprint
+python -m oasip dashboard         # opens http://127.0.0.1:8123
+python -m oasip report --latest   # html + md + stix2 exports in reports/
 ```
 
 The platform degrades gracefully without API keys: modules 1 (crt.sh and DNS)
@@ -212,9 +226,9 @@ pip install -r requirements-dev.txt
 pytest -q
 ```
 
-I keep the suite green with pytest; the tests exercise the parsers, the
-certificate utilities, the CT-stream leaf decoder, the risk engine, and a full
-report round-trip.
+The suite has 37 tests. It exercises the parsers, certificate utilities,
+CT-stream leaf decoder, risk engine, and a full report round-trip. The GitHub
+Actions workflow runs the same suite on Python 3.11 and 3.13.
 
 ## Ethics and operational notes
 
@@ -227,4 +241,8 @@ report round-trip.
 * The dashboard's React app is loaded from CDNs to stay dependency-light. For
   air-gapped use, vendor the UMD bundles into `oasip/web/static/`.
 
-<!-- last-verified: 2026-09-20 02:58 UTC -->
+## License
+
+MIT. See `LICENSE`.
+
+<!-- last-verified: 2026-12-24 -->
